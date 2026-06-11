@@ -31,9 +31,19 @@ async function main() {
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, `${network.name}.json`), JSON.stringify(addresses, null, 2));
 
-  console.log("\nCopy these into frontend/src/config.ts:");
-  console.log(`TOKEN_ADDRESS = '${addresses.token}'`);
-  console.log(`VAULTPAY_ADDRESS = '${addresses.vaultPay}'`);
+  const configPath = path.join(__dirname, "..", "frontend", "src", "config.ts");
+  const configSource = `import type { Address } from "viem";
+
+// Auto-updated by \`npm run deploy:local\` / \`npm run deploy:hardhat\`.
+export const TOKEN_ADDRESS = "${addresses.token}" as Address;
+export const VAULTPAY_ADDRESS = "${addresses.vaultPay}" as Address;
+
+export const LOCAL_CHAIN_ID = ${addresses.chainId};
+export const TOKEN_SYMBOL = "tUSD";
+`;
+  fs.writeFileSync(configPath, configSource);
+
+  console.log("\nUpdated frontend/src/config.ts with deployed addresses.");
 }
 
 main().catch((error) => {
