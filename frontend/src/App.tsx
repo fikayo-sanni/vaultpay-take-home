@@ -4,6 +4,7 @@ import {
   useChainId,
   useConnect,
   useDisconnect,
+  usePublicClient,
   useReadContract,
   useWaitForTransactionReceipt,
   useWriteContract
@@ -44,6 +45,7 @@ export default function App() {
   const chainId = useChainId();
   const { connectors, connect, error: connectError, isPending: isConnecting } = useConnect();
   const { disconnect } = useDisconnect();
+  const publicClient = usePublicClient();
   const { writeContractAsync, data: txHash, isPending } = useWriteContract();
   const receipt = useWaitForTransactionReceipt({ hash: txHash });
 
@@ -85,11 +87,14 @@ export default function App() {
     try {
       setStatus(`${label}: waiting for wallet confirmation...`);
       const hash = await fn();
-      setStatus(`${label}: submitted ${hash}`);
-      await refetchBalance();
-      await refetchAllowance();
+      setStatus(`${label}: submitted ${hash.slice(0, 10)}… — waiting for confirmation`);
+      if (publicClient) {
+        await publicClient.waitForTransactionReceipt({ hash });
+      }
+      setStatus(`${label}: confirmed (${hash.slice(0, 10)}…)`);
+      await Promise.all([refetchBalance(), refetchAllowance()]);
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : String(error));
+      setStatus(`Error: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
