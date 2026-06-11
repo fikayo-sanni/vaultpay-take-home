@@ -107,4 +107,31 @@ describe("VaultPay", function () {
     await expect(vault.connect(payer).createPayment(recipient.address, parse("1"), 1, ZERO_HASH))
       .to.be.revertedWithCustomError(vault, "InvalidDeadline");
   });
+
+  it("blocks claim after deadline expires", async function () {
+    const { payer, recipient, vault } = await deployFixture();
+    const deadline = BigInt(await time.latest()) + 100n;
+
+    await vault.connect(payer).createPayment(recipient.address, parse("5"), deadline, ZERO_HASH);
+    await time.increaseTo(deadline + 1n);
+
+    await expect(vault.connect(recipient).claimPayment(1)).to.be.revertedWithCustomError(vault, "PaymentExpired");
+  });
+
+  it("blocks cancel from non-payer", async function () {
+    const { payer, recipient, attacker, vault } = await deployFixture();
+    const deadline = BigInt(await time.latest()) + 100n;
+
+    await vault.connect(payer).createPayment(recipient.address, parse("5"), deadline, ZERO_HASH);
+    await time.increaseTo(deadline + 1n);
+
+    await expect(vault.connect(attacker).cancelPayment(1)).to.be.revertedWithCustomError(vault, "NotPayer");
+  });
+
+  it("rejects claim or cancel for unknown payment ids", async function () {
+    const { recipient, payer, vault } = await deployFixture();
+
+    await expect(vault.connect(recipient).claimPayment(99)).to.be.revertedWithCustomError(vault, "PaymentNotFound");
+    await expect(vault.connect(payer).cancelPayment(99)).to.be.revertedWithCustomError(vault, "PaymentNotFound");
+  });
 });
