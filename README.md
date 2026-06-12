@@ -35,7 +35,7 @@ Run the local stack in **three terminals** (keep each process running):
 | 2 | `npm run deploy:local` | Deploy `MockTUSD` + `VaultPay` (run after terminal 1 is up) |
 | 3 | `cd frontend && npm install && npm run dev` | Vite dev server (port **5173**) |
 
-After deploy, `frontend/src/config.ts` is updated automatically with `TOKEN_ADDRESS` and `VAULTPAY_ADDRESS`.
+After deploy, `frontend/src/config.local.ts` is written automatically with `TOKEN_ADDRESS` and `VAULTPAY_ADDRESS` (gitignored; tracked `config.ts` re-exports from it).
 
 **App (browser):** after `npm run dev`, open **[http://127.0.0.1:5173/](http://127.0.0.1:5173/)** (recommended on Windows). [http://localhost:5173/](http://localhost:5173/) should work as well once the server is listening on IPv4.
 
@@ -47,10 +47,39 @@ After deploy, `frontend/src/config.ts` is updated automatically with `TOKEN_ADDR
 
 `VaultPay` uses OpenZeppelin `SafeERC20`, `ReentrancyGuard`, and custom errors. State updates follow checks-effects-interactions: escrow records are written before `transferFrom`, and status is set before outbound transfers on claim/cancel. Recipients cannot claim after the deadline (`PaymentExpired`); only the payer can cancel after expiry (`NotPayer`); unknown or settled payments revert with `PaymentNotFound` / `PaymentNotActive`.
 
-## Submit
+## Submission
 
-Push your solution to GitHub and send the repository URL. Include:
+### Implementation summary
 
-- Completed code and passing tests
-- A UI screenshot in the repo (e.g. `screenshot.png`)
-- Setup notes in your README
+I made some changes to an areas of the code. Here are the details:
+
+| Area Status |
+
+|------|--------|
+
+| `contracts/VaultPay.sol` | I added some functions to `contracts/VaultPay.sol` like `createPayment` `claimPayment` `cancelPayment` and `getPayment`. I also made sure that these functions follow the CEI ordering. I used `SafeERC20`. Made sure that deadlines are enforced. I also added some custom errors to handle any problems that might come up.
+
+Test/VaultPay.test.ts` | I wrote some tests for `test/VaultPay.test.ts`. All 9 tests are passing. These tests cover the paths and some security edge cases. For example I tested what happens when someone tries to claim a payment after it has expired. I also tested what happens when someone who did not make a payment tries to cancel it.. I tested what happens when someone tries to claim or cancel a payment with an unknown id.
+
+| `Frontend/` | I worked on the `frontend/` area. Now users can connect their wallets. See their balance. They can also use the faucet to get some tokens. They can approve payments. Create, claim or cancel payments. The transaction status is also. It is updated after the transaction is confirmed on the blockchain.
+
+Scripts/deploy.ts` | I updated `scripts/deploy.ts` to automatically write the `TOKEN_ADDRESS` and `VAULTPAY_ADDRESS` to `frontend/src/config.ts` after deployment.
+
+The `config.ts` file that I committed has zero addresses in it. So if you want to review the code you should run `npm run deploy:local` after starting the node. The output of the deployment is, in the `deployments/` folder, which is ignored by git.
+
+### Pre-submission checklist
+
+1. **Tests** — from repo root: `npm run test` (expect 9 passing).
+2. **Screenshot** — add a UI screenshot at repo root (e.g. `screenshot.png`) showing wallet connected and at least one completed flow (faucet, create, or claim).
+3. **Git** — push `main` to GitHub. Local deploy addresses live only in gitignored `frontend/src/config.local.ts`.
+4. **Smoke test** — run the three-terminal stack (node → deploy → frontend), connect MetaMask to chain `31337`, and walk through faucet → approve → create → claim (or cancel after expiry).
+
+### Submit
+
+Push the repository to GitHub and send the **public repository URL**.
+
+Include:
+
+- Completed contract, tests, and frontend
+- `screenshot.png` (or equivalent) in the repo
+- This README (setup, security notes, and submission section)

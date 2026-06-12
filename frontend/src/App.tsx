@@ -202,8 +202,8 @@ export default function App() {
       {!configured && (
         <div className="alert alert--warning" role="alert">
           <p>
-            Contract addresses are not configured. Deploy locally and update{" "}
-            <code>frontend/src/config.ts</code>.
+            Contract addresses are not configured. Run <code>npm run deploy:local</code> from the
+            repo root.
           </p>
         </div>
       )}
