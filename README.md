@@ -53,19 +53,30 @@ After deploy, `frontend/src/config.local.ts` is written automatically with `TOKE
 
 I made some changes to an areas of the code. Here are the details:
 
-| Area Status |
+| Area                     | Status                                                                                                                                                                                                                                                           |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `contracts/VaultPay.sol` | Added `createPayment`, `claimPayment`, `cancelPayment`, and `getPayment`. Ensured all functions follow the Checks-Effects-Interactions (CEI) pattern, use `SafeERC20`, and enforce payment deadlines. Added custom errors for invalid operations and edge cases. |
+| `test/VaultPay.test.ts`  | Added test coverage for the contract. All 9 tests are passing. Tests cover core functionality and security-related edge cases, including claiming expired payments, unauthorized cancellation attempts, and claim/cancel operations using unknown payment IDs.   |
+| `frontend/`              | Implemented wallet connection, balance display, token faucet integration, payment approval flow, and the ability to create, claim, and cancel payments. Added transaction status updates that reflect confirmation status on-chain.                              |
+| `scripts/deploy.ts`      | Updated deployment script to automatically write `TOKEN_ADDRESS` and `VAULTPAY_ADDRESS` to `frontend/src/config.ts` after deployment.                                                                                                                            |
 
-|------|--------|
+### Notes
 
-| `contracts/VaultPay.sol` | I added some functions to `contracts/VaultPay.sol` like `createPayment` `claimPayment` `cancelPayment` and `getPayment`. I also made sure that these functions follow the CEI ordering. I used `SafeERC20`. Made sure that deadlines are enforced. I also added some custom errors to handle any problems that might come up.
+The committed `frontend/src/config.ts` contains zero addresses by default.
 
-Test/VaultPay.test.ts` | I wrote some tests for `test/VaultPay.test.ts`. All 9 tests are passing. These tests cover the paths and some security edge cases. For example I tested what happens when someone tries to claim a payment after it has expired. I also tested what happens when someone who did not make a payment tries to cancel it.. I tested what happens when someone tries to claim or cancel a payment with an unknown id.
+To review the application locally:
 
-| `Frontend/` | I worked on the `frontend/` area. Now users can connect their wallets. See their balance. They can also use the faucet to get some tokens. They can approve payments. Create, claim or cancel payments. The transaction status is also. It is updated after the transaction is confirmed on the blockchain.
+1. Start the local blockchain node.
+2. Run:
 
-Scripts/deploy.ts` | I updated `scripts/deploy.ts` to automatically write the `TOKEN_ADDRESS` and `VAULTPAY_ADDRESS` to `frontend/src/config.ts` after deployment.
+```bash
+npm run deploy:local
+```
 
-The `config.ts` file that I committed has zero addresses in it. So if you want to review the code you should run `npm run deploy:local` after starting the node. The output of the deployment is, in the `deployments/` folder, which is ignored by git.
+This will deploy the contracts and populate the frontend configuration with the deployed addresses.
+
+Deployment artifacts are written to the `deployments/` directory, which is intentionally excluded from version control.
+
 
 ### Pre-submission checklist
 
