@@ -47,6 +47,18 @@ After deploy, `frontend/src/config.local.ts` is written automatically with `TOKE
 
 `VaultPay` uses OpenZeppelin `SafeERC20`, `ReentrancyGuard`, and custom errors. State updates follow checks-effects-interactions: escrow records are written before `transferFrom`, and status is set before outbound transfers on claim/cancel. Recipients cannot claim after the deadline (`PaymentExpired`); only the payer can cancel after expiry (`NotPayer`); unknown or settled payments revert with `PaymentNotFound` / `PaymentNotActive`.
 
+## Screenshots
+
+UI captures from a local run (`screenshots/`):
+
+| | |
+|---|---|
+| Wallet connected on Hardhat | Faucet transaction confirmed |
+| ![Wallet connected](screenshots/connected.png) | ![Faucet confirmed](screenshots/transaction.png) |
+
+- **`screenshots/connected.png`** — MetaMask connected to the app; wallet address and balance visible.
+- **`screenshots/transaction.png`** — Successful faucet flow with on-chain confirmation in the app and MetaMask activity.
+
 ## Submission
 
 ### Implementation summary
@@ -70,7 +82,7 @@ The `config.ts` file that I committed has zero addresses in it. So if you want t
 ### Pre-submission checklist
 
 1. **Tests** — from repo root: `npm run test` (expect 9 passing).
-2. **Screenshot** — add a UI screenshot at repo root (e.g. `screenshot.png`) showing wallet connected and at least one completed flow (faucet, create, or claim).
+2. **Screenshots** — UI captures in `screenshots/` (wallet connected + at least one confirmed transaction).
 3. **Git** — push `main` to GitHub. Local deploy addresses live only in gitignored `frontend/src/config.local.ts`.
 4. **Smoke test** — run the three-terminal stack (node → deploy → frontend), connect MetaMask to chain `31337`, and walk through faucet → approve → create → claim (or cancel after expiry).
 
@@ -81,5 +93,5 @@ Push the repository to GitHub and send the **public repository URL**.
 Include:
 
 - Completed contract, tests, and frontend
-- `screenshot.png` (or equivalent) in the repo
-- This README (setup, security notes, and submission section)
+- UI screenshots in `screenshots/`
+- This README (setup, security notes, screenshots, and submission section)
